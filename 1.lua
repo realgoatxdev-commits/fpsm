@@ -1,4 +1,4 @@
--- ==== DevLet Lua 5.1/LuaJIT compatibility shim (auto-generated) ====
+-- ==== REALGOAT Lua 5.1/LuaJIT compatibility shim (auto-generated) ====
 -- 32-bit bitwise helpers implemented with plain arithmetic so the payload
 -- runs on Lua 5.1 / LuaJIT (which have no native & | ~ << >> operators).
 -- Installed as GLOBALS on purpose: keeps the main chunk under LuaJIT's
@@ -9312,7 +9312,7 @@ end -- ================================================================
     end
   end
   function _G.RebuildMWTextMap()
-    _G._FakeTextMap = { [999000] = "DevLet CONTROL", [999001] = "Item", [999002] = "Aimbot", [999004] = "Graphics",
+    _G._FakeTextMap = { [999000] = "REALGOAT CONTROL", [999001] = "Item", [999002] = "Aimbot", [999004] = "Graphics",
     [999005] = "Mod Skin (Risky)", [999006] = "ESP", [999100] = "Item ESP", [999101] = "Assault Rifles",
     [999102] = "Sniper Rifles", [999103] = "SMGs", [999104] = "Shotguns", [999105] = "LMGs", [999106] = "Pistols / Flare Gun",
     [999107] = "Melee", [999108] = "Special Weapons", [999109] = "Scopes", [999110] = "Throwables", [999111] = "Meds / Boosters",
@@ -25283,9 +25283,9 @@ end -- ================================================================
     end
     function H.Text()
       if not H.Enabled() then
-        return 'DevLet'
+        return 'REALGOAT'
       end
-      return 'DevLet| FPS: ' .. (H.Value and tostring(math.floor(H.Value + 0.5)) or '--')
+      return 'REALGOAT| FPS: ' .. (H.Value and tostring(math.floor(H.Value + 0.5)) or '--')
     end
     function H.Width()
       if not H.Enabled() then
@@ -25337,7 +25337,7 @@ end -- ================================================================
   }
   local LM = _G.MWMenu
   _G.OwenMenu = LM
-  LM.Brand = "DevLet"
+  LM.Brand = "REALGOAT"
   LM.ViewPage = 1
   LM.Layout = {
 {
@@ -26263,7 +26263,7 @@ PERSONAL CONTROLS|ĐIỀU KHIỂN CÁ NHÂN|个人控制
     LM.Rect(208, 18, 2, 642, LM.C.line, 5, LM.items)
     LM.FrameBorder()
     LM.Img("logo_owen", 48, 52, 130, 130, nil, 6, LM.items)
-    LM.Text("DevLet EDITION", 26, 598, 13, LM.C.navText, 0, 0, 6, LM.items)
+    LM.Text("REALGOAT EDITION", 26, 598, 13, LM.C.navText, 0, 0, 6, LM.items)
     LM.Text(LM.ExpireText(), 26, 633, 12, LM.C.cyan, 0, 0, 6, LM.items)
     LM.Rect(26, 580, 156, 2, LM.C.line, 5, LM.items)
     do
@@ -28330,7 +28330,7 @@ PERSONAL CONTROLS|ĐIỀU KHIỂN CÁ NHÂN|个人控制
     local AM = require('client.slua.umg.NewSetting.Item.AliasMap')
     NM.InstallTreeEvents()
     local page = NM.Page or { Key = 'ModMenu', UIKey = 'Setting_Page_Privacy', VisibilityFunc = NM.NativeEnabled }
-    page.Text = _G.OwenTrialAccess.Level() == 'free' and 'DevLet FREE MENU' or 'DevLet VIP MENU'
+    page.Text = _G.OwenTrialAccess.Level() == 'free' and 'REALGOAT FREE MENU' or 'REALGOAT VIP MENU'
     local categories = {}
     for gi, group in ipairs(NM.SettingLayout or LM.Layout) do
       local stack = {}
@@ -49235,7 +49235,7 @@ true,
       local function serialize()
         local recordIds = sorted(E.Records)
         local missingIds = sorted(E.Missing)
-        local lines = { 'DevLet ATTACHMENT MAPPING - TEXT EXPORT', 'Complete: ' .. tostring(E.Complete == true),
+        local lines = { 'REALGOAT ATTACHMENT MAPPING - TEXT EXPORT', 'Complete: ' .. tostring(E.Complete == true),
         'Candidates: ' .. tostring( # E.Queue) .. ' | Mapped: ' .. tostring( # recordIds) .. ' | Missing: ' .. tostring( # missingIds),
         'Pass: ' .. tostring(E.Pass), 'Item rows scanned: ' .. tostring(E.DiscoveryCounts.Item or 0) .. ' | Item discovery complete: ' .. tostring(E.DiscoveryDone.Item == true),
         'WeaponSkinMapping discovery complete: ' .. tostring(E.DiscoveryDone.WeaponSkinMapping == true),
@@ -51055,7 +51055,7 @@ true,
           H.WriteError = 'file_api_unavailable';
           return false
         end
-        local lines = { 'DevLet HELD WEAPON ATTACHMENT EXPORT', 'Snapshots: ' .. # H.Records, 'Status: ' .. text(H.Status),
+        local lines = { 'REALGOAT HELD WEAPON ATTACHMENT EXPORT', 'Snapshots: ' .. # H.Records, 'Status: ' .. text(H.Status),
         'Cache hits: ' .. H.CacheHits .. ' | Cache misses: ' .. H.CacheMisses, 'Last scan error: ' .. text(H.LastError),
         'Last write error: ' .. text(H.WriteError), 'Scope: held local weapon; read only; no attachment spawning.',
         'Observed skin is separate from requested skin.', 'Render diagnostics are only used when weapon and skin match.',
