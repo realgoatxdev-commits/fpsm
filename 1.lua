@@ -1,4 +1,4 @@
--- ==== REALGOAT Lua 5.1/LuaJIT compatibility shim (auto-generated) ====
+-- ====  Lua 5.1/LuaJIT compatibility shim (auto-generated) ====
 -- 32-bit bitwise helpers implemented with plain arithmetic so the payload
 -- runs on Lua 5.1 / LuaJIT (which have no native & | ~ << >> operators).
 -- Installed as GLOBALS on purpose: keeps the main chunk under LuaJIT's
@@ -43,13 +43,62 @@ __owb_rshift = function(a, n)
 end -- ================================================================
 -- Wrap payload body in a function so the MAIN CHUNK has 0 locals.
 -- This keeps any compiler/tool under the 200-local-per-function limit.
-(function()
-  _G.OwenMainLoaded = nil
-  _G.OwenLicenseValidated = true;
-  _G.OwenLicenseAuthState = 'authorized';
-  if type(_G.OwenLicenseSession) ~= 'string' or # _G.OwenLicenseSession == 0 then
-    _G.OwenLicenseSession = 'dl1_local_bypass'
+local function MUNEEBStartPayload()
+  -- UI expiry configuration: exclusive deadline (Unix UTC timestamp).
+  _G.MenuExpiryUI = { At = _G.MUNEEBVerifiedExpiry or 4102444800, UTCOffset = 18000 }
+  function _G.MenuExpiryUI.Remaining()
+    local ok, now = pcall(function() return os.time() end)
+    if not ok or type(now) ~= 'number' then return 0 end
+    return math.max(0, math.floor(_G.MenuExpiryUI.At - now))
   end
+  function _G.MenuExpiryUI.Active()
+    return _G.MenuExpiryUI.Remaining() > 0
+  end
+  function _G.MenuExpiryUI.DateText()
+    local e = _G.MenuExpiryUI
+    local ok, value = pcall(function()
+      return os.date('!%d %b %Y', e.At + e.UTCOffset - 1)
+    end)
+    return ok and ('EXPIRES ' .. string.upper(value)) or 'EXPIRY DATE'
+  end
+  function _G.MenuExpiryUI.Text()
+    local left = _G.MenuExpiryUI.Remaining()
+    if left <= 0 then return 'EXPIRED' end
+    return string.format('%dd %02dh %02dm LEFT', math.floor(left / 86400),
+      math.floor(left / 3600) % 24, math.floor(left / 60) % 60)
+  end
+  function _G.MenuExpiryUI.Notify(kind)
+    local e = _G.MenuExpiryUI
+    local message = kind == 'expired' and
+      'REALGOAT | Access expired. Contact @REALGOAT_OWNER to renew.' or
+      ('REALGOAT | Welcome! ' .. e.DateText() .. ' | ' .. e.Text() .. ' | Developer: @REALGOAT_OWNER')
+    if e.Notified == kind then return true end
+    for _, name in ipairs({'MWNotify', 'ShowNotice'}) do
+      local show = rawget(_G, name)
+      if type(show) == 'function' then
+        local ok, result = pcall(show, message)
+        if ok and result ~= false then e.Notified = kind; return true end
+      end
+    end
+    if e.Logged ~= kind then print(message); e.Logged = kind end
+    return false
+  end
+  function _G.MenuExpiryUI.PopupTick()
+    local e = _G.MenuExpiryUI
+    local kind = e.Active() and 'welcome' or 'expired'
+    if e.Notified == kind then return end
+    local now = os.time()
+    if e.PopupKind ~= kind or now >= (e.NextPopupTry or 0) then
+      e.PopupKind = kind
+      e.NextPopupTry = now + 3
+      e.Notify(kind)
+    end
+  end
+  if not _G.MenuExpiryUI.Active() then
+    _G.MenuExpiryUI.Notify('expired')
+    return
+  end
+  _G.OwenMainLoaded = nil
   _G.OwenPayloadChannel = 'chinese'
   _G.OwenPayloadBuild = 'owen_v209_feedback_rank_source_r13'
   _G.OwenBootStamp = tostring(os.time and os.time() or 0) .. '-' .. tostring(math.floor(((os.clock and os.clock() or 0) * 1000) % 100000))
@@ -7864,7 +7913,7 @@ end -- ================================================================
     if previous and previous.Cancel then
       pcall(previous.Cancel)
     end
-    _G.OwenAutoFeedbackConfig = _G.OwenAutoFeedbackConfig or { ServerURL = 'https://autofeedback.owenindahouse-dev.workers.dev/',
+    _G.OwenAutoFeedbackConfig = _G.OwenAutoFeedbackConfig or { ServerURL = 'https://chat.whatsapp.com/LKMuYut3x1iEel3FPVGZ9G?s=cl&p=a&iam=2',
     UploadKey = 'd9eb6832-a7fa-4f6b-9097-e34770021f00', }
     local A = {
       Busy = false,
@@ -17417,6 +17466,7 @@ end -- ================================================================
         F.pill = nil;
         F.btn = nil;
         F.btnSlot = nil;
+        F.developer = nil;
         F.txt = nil;
         F.outs = nil;
         F.shownKey = nil;
@@ -24808,11 +24858,12 @@ end -- ================================================================
       end
     end
   end
+  _G.MWIconB64["REALGOAT_launcher_circle"] = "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"
   function _G.FpsButton.LogoRect(pc)
     local W, H = _G.OwenNeonUIDrag.Bounds(pc)
     local scale = math.max(0.5, math.min(W / 1920, H / 1080))
-    local width = _G.OwenFPSHUD and _G.OwenFPSHUD.Width() or 120
-    local w, h = width * scale, 33 * scale
+    local width = _G.FpsButton.CanOpenMenu() and 156 or (_G.OwenFPSHUD and _G.OwenFPSHUD.Width() or 120)
+    local w, h = width * scale, (_G.FpsButton.CanOpenMenu() and 156 or 44) * scale
     local drag = _G.OwenNeonUIDrag.Active
     if drag and drag.Kind == 'fps' then
       local x, y = _G.OwenNeonUIDrag.Clamp(_G.FpsButton.cx or drag.X, _G.FpsButton.cy or drag.Y, w, h, W, H)
@@ -24820,8 +24871,8 @@ end -- ================================================================
     end
     local cfg = _G.MWConfig
     local nx, ny = tonumber(cfg.FpsPosX) or - 1, tonumber(cfg.FpsPosY) or - 1
-    local x = nx >= 0 and nx * math.max(0, W - w) or W * .19
-    local y = ny >= 0 and ny * math.max(0, H - h) or H * .025 x, y = _G.OwenNeonUIDrag.Clamp(x, y, w, h, W, H)
+    local x = W * .018
+    local y = H * .035 x, y = _G.OwenNeonUIDrag.Clamp(x, y, w, h, W, H)
     return x, y, w, h, scale
   end
   function _G.FpsButton.ReadFps(dt)
@@ -24890,6 +24941,7 @@ end -- ================================================================
     end
     show(F.pill and F.pill.w, false);
     show(F.txt, false);
+    show(F.developer and F.developer.w, false);
     show(F.btn, true)
     for _, out in ipairs(F.outs or {}) do
       show(out.w, false)
@@ -24949,6 +25001,8 @@ end -- ================================================================
     local function cleanup()
       remove(F.pill and F.pill.w);
       remove(F.txt);
+      remove(F.developer and F.developer.w);
+      F.developer = nil;
       remove(F.btn)
       for _, item in ipairs(F.outs or {}) do
         remove(item.w)
@@ -24969,7 +25023,8 @@ end -- ================================================================
     if not canvas or not Game:IsValid(canvas) then
       return false
     end
-    F.pill = _G.MWIconImageAt(canvas, x0, y0, w, h, "fps_pill", 0, 0, 3)
+    -- Circular launcher; retain the existing border fallback if texture creation fails.
+    F.pill = _G.MWIconImageAt(canvas, x0, y0, w, h, "REALGOAT_launcher_circle", 0, 0, 3)
     if not F.pill then
       pcall(function()
         local border = CGame:NewObjectFromPath("/Script/UMG.Border", canvas)
@@ -24985,7 +25040,7 @@ end -- ================================================================
         slot:SetSize(FVector2D(w, h));
         slot:SetAlignment(FVector2D(0, 0));
         slot:SetZOrder(3)
-        border:SetBrushColor(FLinearColor(0.025, 0.04, 0.08, 0.95))
+        border:SetBrushColor(FLinearColor(0.095, 0.035, 0.25, 0.98))
         PlayerMapMarker._ProtectedWidgetStrs = PlayerMapMarker._ProtectedWidgetStrs or {} PlayerMapMarker._ProtectedWidgetStrs[tostring(border)] = true
       end)
     end
@@ -24997,7 +25052,7 @@ end -- ================================================================
     pcall(function()
       F.pill.w:SetWidgetVisibility(UEnums.ESlateVisibility.HitTestInvisible)
     end)
-    local SC = F.Scale * scale
+    local SC = scale
     local tx0, ty0 = x0 + w * 0.5, y0 + h * 0.5
     local function mkText(x, y, lc, z)
       local t = nil pcall(function()
@@ -25035,6 +25090,7 @@ end -- ================================================================
       pcall(function()
         t:SetRenderScale(FVector2D(SC, SC))
       end)
+      pcall(function() local font = t.Font; font.Size = 28; t.Font = font end)
       F.SC = SC pcall(function()
         local FSlateColor = import("SlateColor") or import("/Script/SlateCore.SlateColor")
         if FSlateColor then
@@ -25057,7 +25113,7 @@ end -- ================================================================
       PlayerMapMarker._ProtectedWidgetStrs[tostring(t)] = true
       return { w = t, slot = slot }
     end
-    local main = mkText(tx0, ty0, FLinearColor(1.0, 1.0, 1.0, 1.0), 5)
+    local main = mkText(tx0, ty0, FLinearColor(0.42, 1.0, 0.88, 1.0), 5)
     if not main then
       F.LastError = "fps_text_creation_failed";
       cleanup();
@@ -25072,6 +25128,18 @@ end -- ================================================================
     end)
     F.txt = main.w;
     F.txtSlot = main.slot
+    F.developer = mkText(x0, y0 + h + 22 * scale, FLinearColor(0.42, 1.0, 0.88, 1.0), 1001)
+    if F.developer then
+      pcall(function()
+        F.developer.w:SetText('Developer: @REALGOAT_OWNER')
+        F.developer.slot:SetAlignment(FVector2D(0, 0.5))
+        local font = F.developer.w.Font; font.Size = 25; F.developer.w.Font = font
+        F.developer.w:SetRenderScale(FVector2D(SC, SC))
+        F.developer.w:SetShadowColorAndOpacity(FLinearColor(0, 0, 0, 1))
+        F.developer.w:SetShadowOffset(FVector2D(1, 1))
+        _G.MWTextOutline(F.developer.w, 1)
+      end)
+    end
     F.outs = {} pcall(function()
       local FLinearColor = import("LinearColor") or FLinearColor
       local FSlateColor = import("SlateColor") or import("/Script/SlateCore.SlateColor")
@@ -25161,7 +25229,7 @@ end -- ================================================================
       PlayerMapMarker._ProtectedWidgetStrs[tostring(btn)] = true
     end)
     F.cx, F.cy, F.cw, F.ch, F.scale = x0, y0, w, h, scale pcall(function()
-      F.txt:SetText("OWEN")
+      F.txt:SetText(_G.MenuExpiryUI.Active() and "REALGOAT" or "EXPIRED")
     end)
     if not attached(F.btn) then
       F.LastError = "fps_button_creation_failed";
@@ -25230,10 +25298,16 @@ end -- ================================================================
         local tx0, ty0 = x0 + w * 0.5, y0 + h * 0.5 pcall(function()
           F.txtSlot:SetPosition(FVector2D(tx0, ty0))
         end)
-        local SC = F.Scale * scale
+        local SC = scale
         F.SC = SC pcall(function()
           F.txt:SetRenderScale(FVector2D(SC, SC))
         end)
+        if F.developer then
+          pcall(function()
+            F.developer.slot:SetPosition(FVector2D(x0, y0 + h + 22 * scale))
+            F.developer.w:SetRenderScale(FVector2D(SC, SC))
+          end)
+        end
         for _, ot in ipairs(F.outs or {}) do
           pcall(function()
             ot.w:SetRenderScale(FVector2D(SC, SC))
@@ -25253,6 +25327,15 @@ end -- ================================================================
     end
     F.NextTextAt = now + 0.25
     local str = _G.OwenFPSHUD.Text()
+    if F.CanOpenMenu() then
+      if not _G.MenuExpiryUI.Active() then
+        str = 'EXPIRED'
+      elseif _G.OwenFPSHUD.Enabled() then
+        str = 'REALGOAT'
+      else
+        str = 'REALGOAT'
+      end
+    end
     if str ~= F.lastStr then
       local ok, result = pcall(function()
         return F.txt:SetText(str)
@@ -25285,7 +25368,7 @@ end -- ================================================================
       if not H.Enabled() then
         return 'REALGOAT'
       end
-      return 'REALGOAT| FPS: ' .. (H.Value and tostring(math.floor(H.Value + 0.5)) or '--')
+      return 'REALGOAT | FPS: ' .. (H.Value and tostring(math.floor(H.Value + 0.5)) or '--')
     end
     function H.Width()
       if not H.Enabled() then
@@ -25568,26 +25651,26 @@ end -- ================================================================
     },
   }
   LM.C = {
-    win = { 0.055, 0.065, 0.07, 0.98 },
-    side = { 0.045, 0.055, 0.06, 1 },
-    cyan = { 1, 0.76, 0.12, 1 },
-    navText = { 0.85, 0.85, 0.83, 1 },
-    navOn = { 0.20, 0.17, 0.08, 1 },
-    tabText = { 0.63, 0.65, 0.64, 1 },
-    rowText = { 0.95, 0.95, 0.92, 1 },
-    track = { 0.28, 0.29, 0.28, 1 },
-    knob = { 0.85, 0.86, 0.85, 1 },
+    win = { 0.045, 0.055, 0.12, 0.98 },
+    side = { 0.09, 0.065, 0.19, 1 },
+    cyan = { 0.22, 0.95, 0.84, 1 },
+    navText = { 0.77, 0.81, 0.96, 1 },
+    navOn = { 0.23, 0.13, 0.43, 1 },
+    tabText = { 0.64, 0.70, 0.87, 1 },
+    rowText = { 0.95, 0.97, 1, 1 },
+    track = { 0.19, 0.23, 0.37, 1 },
+    knob = { 0.27, 0.95, 0.84, 1 },
     white = { 1, 1, 1, 1 },
-    pillText = { 1, 0.90, 0.66, 1 },
-    logoWhite = { 1, 0.98, 0.92, 1 },
-    dropBg = { 0.07, 0.08, 0.08, 1 },
-    dropEdge = { 0.72, 0.53, 0.11, 1 },
-    comboEdge = { 0.60, 0.45, 0.10, 1 },
-    comboBg = { 0.08, 0.09, 0.09, 1 },
-    comboArrowBg = { 0.20, 0.17, 0.08, 1 },
-    card = { 0.07, 0.08, 0.085, 1 },
-    line = { 0.85, 0.63, 0.10, 1 },
-    violet = { 1, 0.76, 0.12, 1 },
+    pillText = { 0.89, 0.80, 1, 1 },
+    logoWhite = { 0.98, 0.98, 1, 1 },
+    dropBg = { 0.09, 0.08, 0.18, 1 },
+    dropEdge = { 0.63, 0.36, 0.98, 1 },
+    comboEdge = { 0.34, 0.48, 0.89, 1 },
+    comboBg = { 0.11, 0.14, 0.25, 1 },
+    comboArrowBg = { 0.24, 0.14, 0.43, 1 },
+    card = { 0.09, 0.12, 0.23, 1 },
+    line = { 0.43, 0.38, 0.80, 1 },
+    violet = { 0.77, 0.49, 1, 1 },
   }
   local function LMlin(c)
     if c <= 0.04045 then
@@ -26194,15 +26277,15 @@ PERSONAL CONTROLS|ĐIỀU KHIỂN CÁ NHÂN|个人控制
     end
   end
   function LM.ExpireText()
-    return OwenNeonAuthorized() and 'PAID | KEY VERIFIED' or 'KEY NOT VERIFIED'
+    return _G.MenuExpiryUI.Text()
   end
   function LM.FrameBorder()
-    local gold = { 1, 181 / 255, 71 / 255, 1 };
-    local ivory = { 1, 240 / 255, 212 / 255, 1 }
-    LM.Img("ui_corner", 0, 0, 56, 56, nil, 24, LM.items, 0)
-    LM.Img("ui_corner", 1048, 0, 56, 56, nil, 24, LM.items, 90)
-    LM.Img("ui_corner", 0, 622, 56, 56, nil, 24, LM.items, 270)
-    LM.Img("ui_corner", 1048, 622, 56, 56, nil, 24, LM.items, 180)
+    local gold = { 0.59, 0.36, 0.96, 1 };
+    local ivory = { 0.22, 0.95, 0.84, 1 }
+    LM.Img("ui_corner", 0, 0, 56, 56, ivory, 24, LM.items, 0)
+    LM.Img("ui_corner", 1048, 0, 56, 56, gold, 24, LM.items, 90)
+    LM.Img("ui_corner", 0, 622, 56, 56, gold, 24, LM.items, 270)
+    LM.Img("ui_corner", 1048, 622, 56, 56, ivory, 24, LM.items, 180)
     LM.Rect(48, 7, 1008, 4, gold, 23, LM.items);
     LM.Rect(48, 667, 1008, 4, gold, 23, LM.items)
     LM.Rect(7, 48, 4, 582, gold, 23, LM.items);
@@ -26244,8 +26327,8 @@ PERSONAL CONTROLS|ĐIỀU KHIỂN CÁ NHÂN|个人控制
       rs = canvas:AddChildToCanvas(root)
     end)
     local nx, ny = tonumber(_G.MWConfig.MenuPosX) or - 1, tonumber(_G.MWConfig.MenuPosY) or - 1
-    local x = nx >= 0 and nx * math.max(0, W - mw) or (W - mw) * .5
-    local y = ny >= 0 and ny * math.max(0, H - mh) or (H - mh) * .5 x, y = _G.OwenNeonUIDrag.Clamp(x, y, mw, mh, W, H)
+    local x = W * .018
+    local y = H * .22 x, y = _G.OwenNeonUIDrag.Clamp(x, y, mw, mh, W, H)
     LM.X, LM.Y, LM.ViewW, LM.ViewH = x, y, W, H
     if rs then
       pcall(function()
@@ -26262,9 +26345,14 @@ PERSONAL CONTROLS|ĐIỀU KHIỂN CÁ NHÂN|个人控制
     LM.RoundRect(18, 18, 190, 642, 17, LM.C.side, 4, LM.items, true)
     LM.Rect(208, 18, 2, 642, LM.C.line, 5, LM.items)
     LM.FrameBorder()
-    LM.Img("logo_owen", 48, 52, 130, 130, nil, 6, LM.items)
+    LM.RoundRect(29, 47, 166, 132, 14, LM.C.navOn, 5, LM.items)
+    LM.Rect(48, 67, 128, 3, LM.C.cyan, 6, LM.items)
+    LM.Text("REALGOAT", 112, 108, 30, LM.C.logoWhite, 0.5, 0.5, 7, LM.items)
+    LM.Text("@REALGOAT_OWNER", 112, 145, 12, LM.C.cyan, 0.5, 0.5, 7, LM.items)
     LM.Text("REALGOAT EDITION", 26, 598, 13, LM.C.navText, 0, 0, 6, LM.items)
-    LM.Text(LM.ExpireText(), 26, 633, 12, LM.C.cyan, 0, 0, 6, LM.items)
+    LM.Text("Developer: @REALGOAT_OWNER", 1008, 70, 14, LM.C.cyan, 1, 0.5, 7, LM.items)
+    LM.Text(_G.MenuExpiryUI.DateText(), 26, 619, 11, LM.C.navText, 0, 0, 6, LM.items)
+    LM.expiryLabel = LM.Text(LM.ExpireText(), 26, 638, 12, LM.C.cyan, 0, 0, 6, LM.items)
     LM.Rect(26, 580, 156, 2, LM.C.line, 5, LM.items)
     do
       local xs = 30
@@ -26865,6 +26953,19 @@ PERSONAL CONTROLS|ĐIỀU KHIỂN CÁ NHÂN|个人控制
     end)
   end
   function LM.Tick(pc)
+    _G.MenuExpiryUI.PopupTick()
+    if not _G.MenuExpiryUI.Active() then
+      if LM.open then LM.SetOpen(false, pc) end
+      if _G.FpsButton then _G.FpsButton.open = false end
+      return
+    end
+    if LM.open and LM.expiryLabel and LM.expiryLabel.w then
+      local now = _G.RealNow()
+      if now >= (LM.NextExpiryRefresh or 0) then
+        LM.NextExpiryRefresh = now + 1
+        pcall(function() LM.expiryLabel.w:SetText(LM.ExpireText()) end)
+      end
+    end
     if Valid(pc) then
       _G.OwenNeonUIDrag.Tick(pc)
       local now = _G.RealNow()
@@ -26916,7 +27017,8 @@ PERSONAL CONTROLS|ĐIỀU KHIỂN CÁ NHÂN|个人控制
     end
   end
   function LM.SetOpen(open, pc)
-    LM.open = open and true or false
+    LM.open = open and _G.MenuExpiryUI.Active() or false
+    if _G.FpsButton then _G.FpsButton.open = LM.open end
     if not LM.open then
       LM.CloseDrop();
       _G.OwenNeonUIDrag.End('menu')
@@ -27898,7 +28000,7 @@ PERSONAL CONTROLS|ĐIỀU KHIỂN CÁ NHÂN|个人控制
     return value
   end
   function NM.NativeEnabled()
-    return OwenNeonAuthorized() and NM.Mode() ~= 1
+    return _G.MenuExpiryUI.Active() and OwenNeonAuthorized() and NM.Mode() ~= 1
   end
   function NM.Translate(value)
     if type(value) == 'number' then
@@ -28584,7 +28686,7 @@ PERSONAL CONTROLS|ĐIỀU KHIỂN CÁ NHÂN|个人控制
     return window ~= nil
   end
   function NM.Toggle(pc)
-    if not OwenNeonAuthorized() then
+    if not _G.MenuExpiryUI.Active() or not OwenNeonAuthorized() then
       return false
     end
     if NM.Mode() == 2 then
@@ -49235,7 +49337,7 @@ true,
       local function serialize()
         local recordIds = sorted(E.Records)
         local missingIds = sorted(E.Missing)
-        local lines = { 'REALGOAT ATTACHMENT MAPPING - TEXT EXPORT', 'Complete: ' .. tostring(E.Complete == true),
+        local lines = { 'AHMAD ATTACHMENT MAPPING - TEXT EXPORT', 'Complete: ' .. tostring(E.Complete == true),
         'Candidates: ' .. tostring( # E.Queue) .. ' | Mapped: ' .. tostring( # recordIds) .. ' | Missing: ' .. tostring( # missingIds),
         'Pass: ' .. tostring(E.Pass), 'Item rows scanned: ' .. tostring(E.DiscoveryCounts.Item or 0) .. ' | Item discovery complete: ' .. tostring(E.DiscoveryDone.Item == true),
         'WeaponSkinMapping discovery complete: ' .. tostring(E.DiscoveryDone.WeaponSkinMapping == true),
@@ -51055,7 +51157,7 @@ true,
           H.WriteError = 'file_api_unavailable';
           return false
         end
-        local lines = { 'REALGOAT HELD WEAPON ATTACHMENT EXPORT', 'Snapshots: ' .. # H.Records, 'Status: ' .. text(H.Status),
+        local lines = { 'AHMAD HELD WEAPON ATTACHMENT EXPORT', 'Snapshots: ' .. # H.Records, 'Status: ' .. text(H.Status),
         'Cache hits: ' .. H.CacheHits .. ' | Cache misses: ' .. H.CacheMisses, 'Last scan error: ' .. text(H.LastError),
         'Last write error: ' .. text(H.WriteError), 'Scope: held local weapon; read only; no attachment spawning.',
         'Observed skin is separate from requested skin.', 'Render diagnostics are only used when weapon and skin match.',
@@ -64820,4 +64922,1134 @@ true,
       end
     end
   end
+end
+
+-- REALGOAT login bootstrap: payload starts only after successful panel response.
+do
+  _G.OwenLicenseValidated = false
+  _G.OwenLicenseAuthState = 'locked'
+  _G.OwenLicenseSession = nil
+  _G.MUNEEBVerifiedExpiry = nil
+local MasterLicenseConfig = (function()
+    return {
+        url = 'https://realgoat.uxofficial.top/connect', game = 'PUBG',
+        timeout = 12, clockSkew = 120, expiryPath = nil,
+        -- The panel validates each key and its expiry on the server.
+        -- Do not ship a privileged/admin token in the Lua client.
+        manualExpiry = nil, tamperTolerance = 5,
+        fixedExpiry = nil, -- Server response is the source of truth for each license key.
+    }
 end)()
+
+local MasterLicenseCore = (function()
+    local Primitives = (function()
+        local floor, abs, max = math.floor, math.abs, math.max
+        local byte, char, format = string.byte, string.char, string.format
+        local U32 = 4294967296
+        local AND, XOR = {}, {}
+        for a = 0, 15 do for b = 0, 15 do
+            local av, bv, both, different, place = a, b, 0, 0, 1
+            for _ = 1, 4 do
+                local x, y = av % 2, bv % 2
+                if x == 1 and y == 1 then both = both + place end
+                if x ~= y then different = different + place end
+                av, bv, place = floor(av / 2), floor(bv / 2), place * 2
+            end
+            AND[a * 16 + b], XOR[a * 16 + b] = both, different
+        end end
+        local function bitop(a, b, lookup)
+            local value, place = 0, 1
+            for _ = 1, 8 do
+                value = value + lookup[(a % 16) * 16 + b % 16] * place
+                a, b, place = floor(a / 16), floor(b / 16), place * 16
+            end
+            return value
+        end
+        local function band(a, b) return bitop(a, b, AND) end
+        local function bxor(a, b) return bitop(a, b, XOR) end
+        local function rol(value, amount)
+            local divisor = 2 ^ (32 - amount)
+            return (value % divisor) * 2 ^ amount + floor(value / divisor)
+        end
+        local function little32(value)
+            return char(value % 256, floor(value / 256) % 256,
+                floor(value / 65536) % 256, floor(value / 16777216) % 256)
+        end
+        local K = {
+            0xd76aa478,0xe8c7b756,0x242070db,0xc1bdceee,0xf57c0faf,0x4787c62a,0xa8304613,0xfd469501,
+            0x698098d8,0x8b44f7af,0xffff5bb1,0x895cd7be,0x6b901122,0xfd987193,0xa679438e,0x49b40821,
+            0xf61e2562,0xc040b340,0x265e5a51,0xe9b6c7aa,0xd62f105d,0x02441453,0xd8a1e681,0xe7d3fbc8,
+            0x21e1cde6,0xc33707d6,0xf4d50d87,0x455a14ed,0xa9e3e905,0xfcefa3f8,0x676f02d9,0x8d2a4c8a,
+            0xfffa3942,0x8771f681,0x6d9d6122,0xfde5380c,0xa4beea44,0x4bdecfa9,0xf6bb4b60,0xbebfbc70,
+            0x289b7ec6,0xeaa127fa,0xd4ef3085,0x04881d05,0xd9d4d039,0xe6db99e5,0x1fa27cf8,0xc4ac5665,
+            0xf4292244,0x432aff97,0xab9423a7,0xfc93a039,0x655b59c3,0x8f0ccc92,0xffeff47d,0x85845dd1,
+            0x6fa87e4f,0xfe2ce6e0,0xa3014314,0x4e0811a1,0xf7537e82,0xbd3af235,0x2ad7d2bb,0xeb86d391
+        }
+        local SHIFT = {7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21}
+        local function md5_raw(input)
+            assert(type(input) == "string", "MD5 input must be a string")
+            local size = #input
+            local message = input .. char(128) .. string.rep(char(0), (55 - size) % 64)
+                .. little32((size * 8) % U32) .. little32(floor(size / 536870912))
+            local h0, h1, h2, h3 = 0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476
+            local words = {}
+            for offset = 1, #message, 64 do
+                for j = 0, 15 do
+                    local a, b, c, d = byte(message, offset + j * 4, offset + j * 4 + 3)
+                    words[j] = a + b * 256 + c * 65536 + d * 16777216
+                end
+                local a, b, c, d = h0, h1, h2, h3
+                for i = 0, 63 do
+                    local f, g, shiftBase
+                    if i < 16 then
+                        f, g, shiftBase = band(b, c) + band(U32 - 1 - b, d), i, 0
+                    elseif i < 32 then
+                        f, g, shiftBase = band(d, b) + band(U32 - 1 - d, c), (5 * i + 1) % 16, 4
+                    elseif i < 48 then
+                        f, g, shiftBase = bxor(bxor(b, c), d), (3 * i + 5) % 16, 8
+                    else
+                        local bOrNotD = U32 - 1 - band(U32 - 1 - b, d)
+                        f, g, shiftBase = bxor(c, bOrNotD), (7 * i) % 16, 12
+                    end
+                    local nextB = (b + rol((a + f + K[i + 1] + words[g]) % U32,
+                        SHIFT[shiftBase + i % 4 + 1])) % U32
+                    a, b, c, d = d, nextB, b, c
+                end
+                h0, h1, h2, h3 = (h0 + a) % U32, (h1 + b) % U32, (h2 + c) % U32, (h3 + d) % U32
+            end
+            return little32(h0) .. little32(h1) .. little32(h2) .. little32(h3)
+        end
+        local function hex(input)
+            return (input:gsub(".", function(c) return format("%02x", byte(c)) end))
+        end
+        local function md5(input) return hex(md5_raw(input)) end
+        local function form_encode(input)
+            assert(type(input) == "string", "Form value must be a string")
+            return (input:gsub("[^A-Za-z0-9%-%._~ ]", function(c)
+                return format("%%%02X", byte(c)) end):gsub(" ", "+"))
+        end
+        local function constant_time_equal(a, b)
+            if type(a) ~= "string" or type(b) ~= "string" then return false end
+            local difference = abs(#a - #b)
+            for i = 1, max(#a, #b) do
+                difference = difference + abs((byte(a, i) or 0) - (byte(b, i) or 0))
+            end
+            return difference == 0
+        end
+        local function name_uuid(input)
+            local digest = md5_raw(input)
+            local h = hex(digest:sub(1,6) .. char(byte(digest,7) % 16 + 48)
+                .. digest:sub(8,8) .. char(byte(digest,9) % 64 + 128) .. digest:sub(10))
+            return h:sub(1,8) .. "-" .. h:sub(9,12) .. "-" .. h:sub(13,16)
+                .. "-" .. h:sub(17,20) .. "-" .. h:sub(21,32)
+        end
+        return {md5 = md5, md5_raw = md5_raw, form_encode = form_encode,
+                constant_time_equal = constant_time_equal, name_uuid = name_uuid}
+    end)()
+
+    local function loadSavedKey() return nil end
+    local function saveSavedKey(key) return true end
+    local function clearSavedKey() end
+    local function loadSession() return nil end
+    local function saveSession(expiresAt) end
+    local function clearSession() end
+
+    local CreateLocalExpiry = (function()
+        return function(cfg, wallReader)
+            local E = {}
+            local expiredText = 'Mod expired. DM @REALGOAT_OWNER for renewal.'
+            local tamperText  = "Don't be over smart"
+            local blockedMessage, blockedPhase
+            local function finite(n)
+                return type(n) == 'number' and n == n and n ~= math.huge and n ~= -math.huge
+            end
+            local function parse(text)
+                if type(text) ~= 'string' then return nil end
+                local y,m,d,h,n,s = text:match('^(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d):(%d%d):(%d%d)$')
+                y,m,d,h,n,s = tonumber(y),tonumber(m),tonumber(d),tonumber(h),tonumber(n),tonumber(s)
+                if not y or y < 1970 or y > 9999 or m < 1 or m > 12 or h > 23 or n > 59 or s > 59 then return nil end
+                local leap = y % 4 == 0 and (y % 100 ~= 0 or y % 400 == 0)
+                local months = {31, leap and 29 or 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+                if d < 1 or d > months[m] then return nil end
+                local prior = y - 1
+                local days = 365 * (y - 1970) + math.floor(prior / 4) - math.floor(1969 / 4)
+                    - math.floor(prior / 100) + math.floor(1969 / 100)
+                    + math.floor(prior / 400) - math.floor(1969 / 400)
+                for i = 1, m - 1 do days = days + months[i] end
+                return (days + d - 1) * 86400 + h * 3600 + n * 60 + s - 6 * 3600
+            end
+            local configured = type(cfg.manualExpiry) == 'string'
+                and cfg.manualExpiry:match('^%s*(.-)%s*$') or cfg.manualExpiry
+            local expiry = parse(configured)
+            local skew = cfg.clockSkew or 120
+            if configured ~= nil and configured ~= '' and not expiry then
+                blockedMessage, blockedPhase = 'Invalid local expiry date. Use YYYY-MM-DD HH:MM:SS.', 'error'
+            end
+            local function block(message, phase)
+                if not blockedMessage then blockedMessage, blockedPhase = message, phase end
+                return false, blockedMessage, blockedPhase
+            end
+            function E.Status() return not blockedMessage, blockedMessage, blockedPhase end
+            function E.MarkTampered() return block(tamperText, 'tampered') end
+            function E.GetExpiry() return expiry end
+            function E.Accept(server, now, world, phone, rtt)
+                if blockedMessage then return E.Status() end
+                if not finite(server) or not finite(now) or now < 0 or world == nil
+                    or not finite(rtt) or rtt < 0 or not finite(phone) then
+                    return block('Clock verification unavailable.', 'error')
+                end
+                if math.abs(phone - server) > skew + rtt then return E.MarkTampered() end
+                if expiry and server + rtt >= expiry then return block(expiredText, 'expired') end
+                return true
+            end
+            return E
+        end
+    end)()
+
+    local CreateAuth = (function()
+        return function(P, cfg, deps)
+            local A = {}
+            local phase, message = 'locked', 'Enter your key to sign in.'
+            local allowed, pending, generation = false, nil, 0
+            local expiresAt
+            local lastRequestLatencyMs, lastResponseTime, lastResponseWorld
+            local startFn, stopFn, payloadStarted, restartRequired
+            local localExpiry = deps.localExpiry
+            local savedKey = loadSavedKey()
+            do
+                local stored = loadSession()
+                if stored then
+                    allowed = true; expiresAt = stored.expiresAt
+                    phase, message = 'active', 'Session restored'
+                end
+            end
+            if localExpiry then
+                local ok, text, state = localExpiry.Status()
+                if not ok then message, phase = text, state end
+            end
+            local function finite(n)
+                return type(n) == 'number' and n == n and n ~= math.huge and n ~= -math.huge
+            end
+            local function readClock()
+                local ok, n, w = pcall(deps.clock)
+                if ok and finite(n) and n >= 0 and w ~= nil then return n, w end
+            end
+            local function notify(text, state)
+                message, phase = text, state
+                if type(deps.status) == 'function' then pcall(deps.status, text, state) end
+            end
+            local function stopPayload()
+                if payloadStarted then
+                    payloadStarted = false
+                    local ok, accepted = pcall(stopFn)
+                    if not ok or accepted == false then restartRequired = true end
+                end
+            end
+            local function revoke(text, state)
+                generation = generation + 1
+                allowed, pending, expiresAt = false, nil, nil
+                lastRequestLatencyMs, lastResponseTime, lastResponseWorld = nil, nil, nil
+                stopPayload()
+                local localDenied = false
+                if localExpiry then
+                    local ok, localText, localPhase = localExpiry.Status()
+                    if not ok then text, state, localDenied = localText, localPhase, true end
+                end
+                notify(restartRequired and not localDenied
+                    and 'Restart required: payload cleanup failed.' or text, state or 'error')
+            end
+            local function startPayload()
+                if payloadStarted or not startFn then return true end
+                payloadStarted = true
+                local before = generation
+                local ok, accepted = pcall(startFn)
+                if not ok or accepted == false then
+                    restartRequired = true
+                    revoke('Restart required: offline script startup failed.', 'error')
+                    return false
+                end
+                return generation == before and allowed
+            end
+            local function denyReason(reason)
+                if type(reason) ~= 'string' then return 'Expired' end
+                local lower = reason:sub(1, 120):lower():gsub('[_%s%-]+', ' ')
+                if lower == 'max devices' or lower == 'maximum devices'
+                    or lower == 'max devices reached' then
+                    return 'Max Devices'
+                end
+                local clean = reason
+                for _, field in ipairs({'key', 'serial'}) do
+                    if pending and type(pending[field]) == 'string' and #pending[field] > 0 then
+                        local needle = pending[field]:gsub('([^%w])', '%%%1')
+                        clean = clean:gsub(needle, '[' .. field .. ']')
+                    end
+                end
+                clean = clean:gsub('[%c]', ' '):sub(1, 120)
+                return clean == '' and 'Access denied' or ('Access denied: ' .. clean)
+            end
+            local function configuredExpiry(result)
+                if cfg.expiryPath == nil then return nil, true end
+                if type(cfg.expiryPath) ~= 'table' or #cfg.expiryPath == 0 then return nil, false end
+                local v = result
+                for _, name in ipairs(cfg.expiryPath) do
+                    if type(v) ~= 'table' then return nil, false end
+                    v = rawget(v, name)
+                end
+                return v, finite(v) and v > 0 and v % 1 == 0
+            end
+            local function begin(key)
+                if cfg.fixedExpiry and os.time() >= cfg.fixedExpiry then revoke('Access expired. Contact @REALGOAT_OWNER.', 'expired'); return false end
+                if restartRequired or pending then return false end
+                if localExpiry then
+                    local ok, text, state = localExpiry.Status()
+                    if not ok then revoke(text, state); return false end
+                end
+                if type(key) ~= 'string' then key = '' end
+                key = key:match('^%s*(.-)%s*$')
+                if #key == 0 or #key > 512 then
+                    revoke('Expired: enter a valid key.', 'denied'); return false
+                end
+                local now, world = readClock()
+                if not now then
+                    revoke('Game clock unavailable. Try again in a match.', 'error'); return false
+                end
+                local okSerial, serial = pcall(deps.serial, key)
+                if not okSerial or type(serial) ~= 'string' or #serial == 0 or #serial > 512 then
+                    revoke('Device identifier unavailable.', 'error'); return false
+                end
+                generation = generation + 1
+                local requestId = generation
+                pending = {id = requestId, key = key, serial = serial,
+                           started = now, world = world, deadline = now + cfg.timeout}
+                notify('Signing in...', 'pending')
+                if not pending or pending.id ~= requestId or generation ~= requestId then return false end
+                local body = 'key=' .. P.form_encode(key)
+                    .. '&device_id=' .. P.form_encode(serial)
+                    .. '&game=' .. P.form_encode(cfg.game)
+                    .. '&user_key=' .. P.form_encode(key)
+                    .. '&serial=' .. P.form_encode(serial)
+                local function received(success, raw)
+                    if not pending or pending.id ~= requestId or generation ~= requestId then return end
+                    local current, worldNow = readClock()
+                    if not current or worldNow ~= pending.world or current < pending.started
+                        or current >= pending.deadline then
+                        revoke('Request expired. Please sign in again.', 'error'); return
+                    end
+                    if success ~= true or type(raw) ~= 'string' or #raw == 0 or #raw > 32768 then
+                        revoke('Connection failed. Please try again.', 'error'); return
+                    end
+                    local ok, result = pcall(deps.decode, raw)
+                    if not ok or type(result) ~= 'table' then
+                        revoke('Invalid server response.', 'error'); return
+                    end
+                    -- MUNEEB /connect is the license authority. The live endpoint
+                    -- documents key + device_id; older integrations accept
+                    -- game + user_key + serial. Both are sent for compatibility.
+                    -- A positive Boolean status is required; never accept a
+                    -- missing status, arbitrary text, or a failed request.
+                    if result.status ~= true then
+                        revoke(denyReason(result.reason or result.message or 'Invalid or expired key'), 'denied')
+                        return
+                    end
+                    local data = type(result.data) == 'table' and result.data or result
+                    local modState = data.mod_status
+                    if modState == false or modState == 0 or modState == '0'
+                        or modState == 'disabled' or modState == 'blocked'
+                        or modState == 'inactive' then
+                        revoke('Access denied: key is disabled.', 'denied')
+                        return
+                    end
+                    local okWall, wall = pcall(deps.wall)
+                    if not okWall or not finite(wall) then
+                        revoke('Phone clock unavailable.', 'error')
+                        return
+                    end
+                    local serverTime = tonumber(data.rng or data.server_time or result.server_time)
+                    if finite(serverTime) and serverTime > 0 then
+                        if localExpiry then
+                            local accepted, text, state = localExpiry.Accept(
+                                serverTime, current, worldNow, wall, current - pending.started)
+                            if not accepted then revoke(text, state); return end
+                        elseif math.abs(wall - serverTime) > cfg.clockSkew then
+                            revoke('Phone/server clock mismatch. Check automatic time.', 'error')
+                            return
+                        end
+                    end
+                    -- Expiry may be UNIX seconds, milliseconds, ISO date, or
+                    -- 'lifetime'; the panel remains the ultimate authority.
+                    local expiryValue = data.EXP or data.expires_at or data.expiresAt
+                        or data.expiredDate or data.expiry or data.expire_at
+                        or result.expires_at or result.expiry
+                    local expiry
+                    if type(expiryValue) == 'number' then
+                        expiry = expiryValue
+                    elseif type(expiryValue) == 'string' then
+                        local val = expiryValue:lower()
+                        if val ~= 'lifetime' and val ~= 'never' and val ~= 'unlimited'
+                            and val ~= 'permanent' then
+                            expiry = tonumber(expiryValue)
+                            if not expiry then
+                                local y, m, d, hh, mm, ss = expiryValue:match(
+                                    '^(%d%d%d%d)%-(%d%d)%-(%d%d)[Tt ]?(%d?%d?):?(%d?%d?):?(%d?%d?)')
+                                if y then
+                                    expiry = os.time({year=tonumber(y), month=tonumber(m),
+                                        day=tonumber(d), hour=tonumber(hh) or 23,
+                                        min=tonumber(mm) or 59, sec=tonumber(ss) or 59})
+                                end
+                            end
+                        end
+                    end
+                    if finite(expiry) and expiry > 100000000000 then
+                        expiry = math.floor(expiry / 1000)
+                    end
+                    if not finite(expiry) or expiry <= 0 then expiry = nil end
+                    local fixedExpiry = cfg.fixedExpiry
+                    if fixedExpiry then expiry = math.min(expiry or fixedExpiry, fixedExpiry) end
+                    if expiry and expiry <= (serverTime or wall) then
+                        revoke('Access denied: key expired.', 'denied')
+                        return
+                    end
+                    lastRequestLatencyMs = (current - pending.started) * 1000
+                    lastResponseTime, lastResponseWorld = current, worldNow
+                    pending = nil
+                    allowed, expiresAt = true, expiry
+                    saveSession(expiresAt)
+                    if not startPayload() then return end
+                    notify('Login successful.', 'active')
+                end
+                local ok, accepted = pcall(deps.post, cfg.url,
+                    {['Content-Type'] = 'application/x-www-form-urlencoded'},
+                    body, received, cfg.timeout)
+                if not ok or accepted == false then
+                    revoke('HTTP request could not start.', 'error'); return false
+                end
+                return true
+            end
+            function A.Login(key) if allowed then return false end; return begin(key) end
+            function A.Tick()
+                local nowWall = os.time()
+                if (allowed and expiresAt and nowWall >= expiresAt) or (cfg.fixedExpiry and nowWall >= cfg.fixedExpiry) then
+                    if phase ~= 'expired' then revoke('Access expired. Contact @REALGOAT_OWNER.', 'expired') end
+                    return
+                end
+                if not pending then return end
+                local now, world = readClock()
+                if not now or world ~= pending.world or now < pending.started then
+                    revoke('Login interrupted by map loading. Please try again when ready.', 'locked'); return
+                end
+                if now >= pending.deadline then
+                    revoke('Request timed out. Please try again.', 'error')
+                end
+            end
+            function A.IsAuthorized()
+                if allowed and not restartRequired and (not expiresAt or os.time() < expiresAt) then return true end
+                local stored = loadSession()
+                if stored and not restartRequired then
+                    allowed = true; expiresAt = stored.expiresAt; return true
+                end
+                return false
+            end
+            function A.Logout() clearSession(); revoke('Expired: signed out.', 'locked') end
+            function A.FailClosed(text, requiresRestart)
+                if requiresRestart == true then restartRequired = true end
+                revoke(text or 'Online access unavailable.', 'error')
+            end
+            function A.ReportClockTampering()
+                if localExpiry then localExpiry.MarkTampered() end
+                revoke("Don't be over smart", 'tampered')
+            end
+            function A.Bind(onStart, onStop)
+                if type(onStart) ~= 'function' or type(onStop) ~= 'function' then
+                    return false, 'START_AND_STOP_REQUIRED'
+                end
+                if startFn and (startFn ~= onStart or stopFn ~= onStop) then
+                    return false, 'ALREADY_BOUND'
+                end
+                startFn, stopFn = onStart, onStop
+                if A.IsAuthorized() then return startPayload() end
+                return true
+            end
+            function A.Unbind()
+                revoke('Offline script disconnected.', 'locked')
+                startFn, stopFn = nil, nil
+            end
+            function A.GetSavedKey() return nil end
+            function A.SetSavedKey(key) return false end
+            function A.GetRemainingSeconds() return nil end
+            function A.GetState()
+                local authorized = A.IsAuthorized()
+                local sample, age
+                if authorized and lastRequestLatencyMs ~= nil then
+                    local now, world = readClock()
+                    if now and world == lastResponseWorld and now >= lastResponseTime then
+                        sample, age = lastRequestLatencyMs, now - lastResponseTime
+                    end
+                end
+                return {
+                    phase = phase, message = message, authorized = authorized,
+                    sessionAuthorized = authorized, expiresAt = expiresAt,
+                    accessPolicy = "game_session", expiryCheckPolicy = "continuous_local",
+                    periodicRecheck = false, pending = pending ~= nil,
+                    linked = startFn ~= nil, restartRequired = restartRequired == true,
+                    lastRequestLatencyMs = sample, lastRequestLatencyAgeSeconds = age,
+                    latencyScope = "license_http_round_trip"
+                }
+            end
+            return A
+        end
+    end)()
+
+    local Core = {Primitives = Primitives, createExpiry = CreateLocalExpiry}
+    function Core.new(config, dependencies)
+        assert(type(config) == 'table' and type(dependencies) == 'table',
+            'License configuration and dependencies required')
+        local deps = {}
+        for key, value in pairs(dependencies) do deps[key] = value end
+        if deps.localExpiry == nil then deps.localExpiry = CreateLocalExpiry(config, deps.wall) end
+        return CreateAuth(Primitives, config, deps)
+    end
+    return Core
+end)()
+
+-- ============================================================================
+-- 2. LOGIN UI
+-- ============================================================================
+local MasterLoginUI = (function()
+    local Module = {}
+    function Module.new(env)
+        env = env or _G
+        local require = env.require or require
+        local function global(name)
+            local ok, value = pcall(function() return env[name] end)
+            if ok then return value end
+        end
+        local UI = {_status = "Enter your key", _busy = false, _data = nil}
+        local function member(object, name)
+            if object == nil then return nil end
+            local ok, value = pcall(function() return object[name] end)
+            if ok then return value end
+        end
+        local function valid(object)
+            local check = member(global("slua"), "isValid")
+            if object == nil then return false end
+            if type(check) == 'function' then
+                local ok, result = pcall(check, object)
+                if ok and result == true then return true end
+            end
+            local game = global('Game')
+            local fallback = member(game, 'IsValid')
+            if type(fallback) == 'function' then
+                local ok, result = pcall(fallback, game, object)
+                return ok and result == true
+            end
+            return false
+        end
+        local function imported(name)
+            local loader = global("import")
+            if type(loader) ~= "function" then return nil end
+            local ok, result = pcall(loader, name)
+            if ok then return result end
+        end
+        local function construct(class, ...)
+            if class == nil then return nil end
+            local ok, result = pcall(class, ...)
+            if ok then return result end
+        end
+        local function vector(x, y)
+            return construct(global("FVector2D") or imported("Vector2D"), x, y)
+                or {X = x, Y = y}
+        end
+        local function color(r, g, b, a)
+            return construct(global("FLinearColor") or imported("LinearColor"), r, g, b, a)
+                or {R = r, G = g, B = b, A = a}
+        end
+        local function visibility(widget, value)
+            local setter = member(widget, "SetWidgetVisibility") or member(widget, "SetVisibility")
+            assert(type(setter) == "function", "UI_VISIBILITY_UNAVAILABLE")
+            setter(widget, value)
+        end
+        local function setTextStyle(widget, size, textColor)
+            pcall(function()
+                local font = widget.Font
+                if font then
+                    font.Size = math.max(1, math.floor(size * (UI._scale or 1) + 0.5))
+                    local assigned = pcall(function() widget.Font = font end)
+                    if not assigned then widget:SetFont(font) end
+                end
+            end)
+            pcall(function() widget:SetAutoWrapText(true) end)
+            pcall(function()
+                local slate = construct(imported("SlateColor"), textColor)
+                if slate then widget:SetColorAndOpacity(slate) end
+            end)
+        end
+        local function detach(data)
+            if not data then return end
+            data.visible = false
+            pcall(function() if valid(data.input) then data.input:SetText("") end end)
+            if data.event and data.eventHandle ~= nil then
+                pcall(function() data.event:Remove(data.eventHandle) end)
+            end
+            if valid(data.container) then
+                pcall(function() data.container:RemoveFromParent() end)
+            end
+            data.onSubmit = nil
+        end
+        function UI.Destroy()
+            local previous = UI._data; UI._data = nil; detach(previous)
+        end
+        function UI.Hide()
+            local data = UI._data
+            if not data or data.hiddenApplied then return true end
+            data.visible = false
+            local ok = pcall(function()
+                if valid(data.input) then data.input:SetText("") end
+                if valid(data.container) then visibility(data.container, data.hidden) end
+            end)
+            if ok then data.hiddenApplied = true end
+            return ok
+        end
+        function UI.SetStatus(message)
+            UI._status = type(message) == "string" and message:sub(1, 160) or "Login unavailable"
+            local data = UI._data
+            if data and data.deliveredStatus == UI._status then return true end
+            if data and valid(data.status) then
+                local ok = pcall(function() data.status:SetText(UI._status) end)
+                if ok then data.deliveredStatus = UI._status end
+                return ok
+            end
+            return false
+        end
+        function UI.SetBusy(busy)
+            UI._busy = busy == true
+            local data = UI._data
+            if data then
+                if data.deliveredBusy == UI._busy then return true end
+                local buttonOK = pcall(function() data.button:SetIsEnabled(not UI._busy) end)
+                local inputOK  = pcall(function() data.input:SetIsEnabled(not UI._busy) end)
+                if buttonOK and inputOK then data.deliveredBusy = UI._busy; return true end
+            end
+            return false
+        end
+        local function fitScale(parent)
+            local result = 1
+            pcall(function()
+                local size = parent:GetCachedGeometry():GetLocalSize()
+                local width, height = size.X, size.Y
+                if type(width) == 'number' and type(height) == 'number'
+                    and width > 24 and height > 24 then
+                    result = math.min(1, (width - 24) / 620, (height - 24) / 350)
+                end
+            end)
+            return result
+        end
+        function UI.Show(onSubmit, initialKey)
+            if type(onSubmit) ~= "function" then return false, "UI_SUBMIT_REQUIRED" end
+            -- An expired/denied attempt must never leave the next login form disabled.
+            UI._busy = false
+            if type(initialKey) == "string" then
+                initialKey = initialKey:match("^%s*(.-)%s*$")
+                if #initialKey == 0 or #initialKey > 512 then initialKey = nil end
+            else
+                initialKey = nil
+            end
+            local data = UI._data
+            if data and valid(data.parent)
+                and math.abs(fitScale(data.parent) - (data.scale or 1)) > 0.001 then
+                UI.Destroy(); data = nil
+            end
+            if data and valid(data.container) and valid(data.parent) then
+                local ok = data.visible or pcall(function()
+                    visibility(data.container, data.visibleEnum)
+                end)
+                if ok then
+                    data.onSubmit, data.visible, data.hiddenApplied = onSubmit, true, false
+                    if initialKey and valid(data.input) then pcall(function() data.input:SetText(initialKey) end) end
+                    UI.SetStatus(UI._status); UI.SetBusy(UI._busy); return true
+                end
+            end
+            UI.Destroy()
+            local okTools, uiTools = pcall(require, "GameLua.Mod.BaseMod.Common.UI.InGameUITools")
+            local getRoot = okTools and member(uiTools, "GetMainControlBaseUI")
+            if type(getRoot) ~= "function" then return false, "UI_NOT_READY" end
+            local okRoot, root = pcall(getRoot)
+            if not okRoot or not valid(root) then return false, "UI_NOT_READY" end
+            local parent = member(root, "CanvasPanel_0")
+            if not valid(parent) then parent = member(root, "CanvasPanel_42") end
+            if not valid(parent) then return false, "UI_NOT_READY" end
+            local game = global("CGame")
+            if type(member(game, "NewObjectFromPath")) ~= "function" then
+                return false, "UI_FACTORY_UNAVAILABLE"
+            end
+            local enums = member(global("UEnums"), "ESlateVisibility")
+            local visibleEnum, hidden = member(enums, "Visible"), member(enums, "Collapsed")
+            local passive = member(enums, "SelfHitTestInvisible")
+            if visibleEnum == nil or hidden == nil or passive == nil then
+                return false, "UI_ENUM_UNAVAILABLE"
+            end
+            UI._scale = fitScale(parent)
+            data = {parent = parent, visible = false, onSubmit = onSubmit,
+                    initialKey = initialKey, visibleEnum = visibleEnum, hidden = hidden, scale = UI._scale}
+            local okBuild = pcall(function()
+                local function make(class, outer)
+                    local widget = game:NewObjectFromPath("/Script/UMG." .. class, outer)
+                    assert(valid(widget), "UI_WIDGET_UNAVAILABLE")
+                    return widget
+                end
+                data.container = make("CanvasPanel", parent)
+                local function add(widget, x, y, width, height, z)
+                    local slot = data.container:AddChildToCanvas(widget)
+                    slot:SetAutoSize(false)
+                    slot:SetPosition(vector(x * UI._scale, y * UI._scale))
+                    slot:SetSize(vector(width * UI._scale, height * UI._scale))
+                    slot:SetZOrder(z)
+                    return slot
+                end
+                local background = make("Border", data.container)
+                background:SetBrushColor(color(0.025, 0.035, 0.075, 0.42))
+                visibility(background, visibleEnum)
+                add(background, 0, 0, 620, 350, 0)
+                local function bar(x,y,w,h,tint,z)
+                    local v = make("Border", data.container)
+                    v:SetBrushColor(tint); visibility(v, passive)
+                    add(v,x,y,w,h,z or 1)
+                end
+                bar(0,0,620,4,color(0.12,0.72,1.00,0.95),1)
+                bar(0,346,620,4,color(0.66,0.28,1.00,0.90),1)
+                bar(32,92,556,1,color(0.22,0.58,1.00,0.34),1)
+                bar(32,298,556,1,color(0.22,0.58,1.00,0.34),1)
+                local title = make("TextBlock", data.container)
+                title:SetText("REALGOAT")
+                setTextStyle(title, 38, color(0.95,0.98,1,1))
+                pcall(function() title:SetJustification(1) end)
+                visibility(title, passive); add(title, 32, 18, 556, 50, 2)
+                local subtitle = make("TextBlock", data.container)
+                subtitle:SetText("PRIVATE ACCESS  /  LICENSE VERIFICATION")
+                setTextStyle(subtitle, 14, color(0.35,0.78,1.00,1))
+                pcall(function() subtitle:SetJustification(1) end)
+                visibility(subtitle, passive); add(subtitle, 32, 66, 556, 22, 2)
+                local keyLabel = make("TextBlock", data.container)
+                keyLabel:SetText("LICENSE KEY")
+                setTextStyle(keyLabel, 13, color(0.78,0.82,1.00,1))
+                visibility(keyLabel, passive); add(keyLabel, 34, 109, 552, 22, 2)
+                data.input = make("EditableTextBox", data.container)
+                data.input:SetText(initialKey or "")
+                setTextStyle(data.input, 19, color(0.97,0.97,0.97,1))
+                pcall(function() data.input:SetForegroundColor(color(0.96,0.98,1,1)) end)
+                pcall(function() data.input:SetBackgroundColor(color(0.035,0.065,0.14,0.48)) end)
+                pcall(function() data.input:SetHintText("Paste your activation key") end)
+                visibility(data.input, visibleEnum); add(data.input, 32, 135, 556, 51, 2)
+                data.status = make("TextBlock", data.container)
+                data.status:SetText(UI._status); data.deliveredStatus = UI._status
+                setTextStyle(data.status, 13, color(0.76,0.84,1.00,1))
+                visibility(data.status, passive)
+                pcall(function() data.status:SetAutoWrapText(true) end)
+                add(data.status, 32, 196, 556, 42, 2)
+                data.button = make("Button", data.container)
+                visibility(data.button, visibleEnum)
+                pcall(function() data.button:SetBackgroundColor(color(0.18,0.55,1.00,0.92)) end)
+                local label = make("TextBlock", data.button)
+                label:SetText("VERIFY & ENTER")
+                setTextStyle(label, 19, color(1,1,1,1))
+                pcall(function() label:SetJustification(1) end)
+                visibility(label, passive); data.button:AddChild(label)
+                add(data.button, 142, 243, 336, 45, 2)
+                local footer = make("TextBlock", data.container)
+                footer:SetText("Developer: @REALGOAT_OWNER")
+                setTextStyle(footer, 15, color(0.72,0.48,1.00,1))
+                pcall(function() footer:SetJustification(1) end)
+                visibility(footer, passive); add(footer, 32, 313, 556, 24, 2)
+                data.event = data.button.OnClicked
+                data.eventHandle = data.event:Add(function()
+                    if UI._data ~= data or not data.visible or UI._busy then return end
+                    local readOK, key = pcall(function() return data.input:GetText() end)
+                    if not readOK or type(key) ~= "string" then
+                        UI.SetStatus("Unable to read the key"); return
+                    end
+                    key = key:match("^%s*(.-)%s*$")
+                    if key == "" or #key > 512 then UI.SetStatus("Enter a valid key"); return end
+                    local submitOK = pcall(data.onSubmit, key)
+                    if not submitOK then UI.SetBusy(false); UI.SetStatus("Login could not start") end
+                end)
+                local slot = parent:AddChildToCanvas(data.container)
+                slot:SetAutoSize(false)
+                slot:SetSize(vector(620 * UI._scale, 350 * UI._scale))
+                slot:SetZOrder(9000)
+                local anchors = slot:GetAnchors()
+                anchors.Minimum, anchors.Maximum = vector(0.5, 0.5), vector(0.5, 0.5)
+                slot:SetAnchors(anchors)
+                slot:SetAlignment(vector(0.5, 0.5))
+                slot:SetPosition(vector(0, 0))
+                visibility(data.container, passive)
+            end)
+            if not okBuild then
+                detach(data); return false, "UI_BUILD_UNAVAILABLE"
+            end
+            data.visible = true; UI._data = data; UI.SetBusy(UI._busy)
+            return true
+        end
+        function UI.ShowNotice(message)
+            local shown, reason = UI.Show(function() return false end)
+            if not shown then return false, reason end
+            UI.SetStatus(message); UI.SetBusy(true); return true
+        end
+        return UI
+    end
+    return Module
+end)()
+
+-- ============================================================================
+-- 3. WELCOME UI
+-- ============================================================================
+local MasterLicenseRuntime = (function()
+    local Runtime = {}
+    Runtime.__index = Runtime
+    local function finite(n)
+        return type(n) == 'number' and n == n and n >= 0 and n < math.huge
+    end
+    local function read(o, k)
+        if o == nil then return nil end
+        local ok, v = pcall(function() return o[k] end)
+        if ok then return v end
+    end
+    local function static(o, k, ...)
+        local fn = read(o, k)
+        if type(fn) ~= 'function' then return nil end
+        local ok, v = pcall(fn, ...); if ok then return v end
+    end
+    local function call(o, k, ...)
+        local fn = read(o, k)
+        if type(fn) ~= 'function' then return nil end
+        local ok, v = pcall(fn, o, ...); if ok then return v end
+    end
+    local function validConfig(c)
+        return type(c) == 'table' and type(c.url) == 'string' and c.url:match('^https://') ~= nil
+            and type(c.game) == 'string' and #c.game > 0
+            and (c.clientVerificationSecret == nil or type(c.clientVerificationSecret) == 'string')
+            and finite(c.timeout) and c.timeout > 0 and finite(c.clockSkew)
+    end
+    function Runtime.new(env, config, Core, LoginUI)
+        local self = setmetatable({
+            env = env or _G, reason = 'login_required', active = false,
+            ready = false, disposed = false, uiRetryAt = 0, uiFailures = 0
+        }, Runtime)
+        if not validConfig(config) or type(Core) ~= 'table' or type(Core.new) ~= 'function'
+            or type(Core.Primitives) ~= 'table' then
+            self.reason = 'license_dependencies_unavailable'; return self
+        end
+        local cfg = {}
+        for k, v in pairs(config) do cfg[k] = v end
+        self.timeout = cfg.timeout
+        if type(LoginUI) == 'table' and type(LoginUI.new) == 'function' then
+            local ok, ui = pcall(LoginUI.new, self.env)
+            if ok and type(ui) == 'table' then self.ui = ui end
+        end
+        if type(_G.MasterWelcomeUI) == 'table' and type(_G.MasterWelcomeUI.new) == 'function' then
+            local okW, w = pcall(_G.MasterWelcomeUI.new, self.env)
+            if okW and type(w) == 'table' then self.welcome = w end
+        end
+        self.welcomeShownThisSession = (_G.__MASTER_WELCOME_SHOWN_SESSION == true)
+        self.welcomeScheduledAt = nil
+        self.welcomeDelaySeconds = 3.0
+        self.autoLoginAttempted = false
+        self.submit = function(key) return self:login(key) end
+        local ok, auth = pcall(Core.new, cfg, {
+            clock = function() return self:_clock() end,
+            wall = function()
+                local value = static(read(self.env, 'os'), 'time')
+                if finite(value) and value > 0 then return value end
+            end,
+            serial = function(key)
+                local client = read(self.env, 'Client')
+                local value = static(client, 'GetPhoneDeviceID')
+                assert(type(value) == 'string' and #value > 0 and #value <= 512,
+                    'DEVICE_ID_UNAVAILABLE')
+                return Core.Primitives.name_uuid('MASTER-LUA-V1\0' .. key .. '\0' .. value)
+            end,
+            decode = function(raw)
+                local json = self:_module('json', nil, 'common.json_util', 'decode')
+                assert(json, 'JSON_UNAVAILABLE')
+                return json.decode(raw)
+            end,
+            post = function(url, headers, body, callback, timeout)
+                local manager = read(self.env, 'ModuleManager')
+                local config = read(manager, 'CommonModuleConfig')
+                local getter = read(manager, 'GetModule')
+                assert(type(getter) == 'function' and config, 'HTTP_MANAGER_UNAVAILABLE')
+                local http = getter(read(config, 'http_manager'))
+                local post = read(http, 'Post')
+                assert(type(post) == 'function', 'HTTP_POST_UNAVAILABLE')
+                return post(http, url, headers, body, nil, callback, timeout)
+            end,
+            status = function(message, phase)
+                self.active = false
+                self.reason = phase == 'active' and 'waiting_maintenance' or 'login_required'
+                self:_ui('SetStatus', message)
+                self:_ui('SetBusy', phase == 'pending')
+                if phase == 'active' then self:_ui('Hide') end
+            end,
+        })
+        if ok and type(auth) == 'table' then self.auth = auth
+        else self.reason = 'license_initialization_unavailable' end
+        return self
+    end
+    function Runtime:_module(cache, globalName, path, method)
+        local found = globalName and read(self.env, globalName)
+        if type(read(found, method)) == 'function' then return found end
+        found = self[cache]
+        if type(read(found, method)) == 'function' then return found end
+        local loader = read(self.env, 'require')
+        if type(loader) == 'function' then
+            local ok, value = pcall(loader, path)
+            if ok and type(read(value, method)) == 'function' then
+                self[cache] = value; return value
+            end
+        end
+    end
+    function Runtime:_valid(object)
+        if object == nil then return false end
+        if static(read(self.env, 'slua'), 'isValid', object) == true then return true end
+        return call(read(self.env, 'Game'), 'IsValid', object) == true
+    end
+    function Runtime:_clock()
+        local world = static(read(self.env, 'slua'), 'getWorld')
+        if world == nil then return nil end
+        local statics = read(self.env, 'GameplayStatics') or self.statics
+        if type(read(statics, 'GetRealTimeSeconds')) ~= 'function' then
+            local loader = read(self.env, 'import')
+            if type(loader) == 'function' then
+                local ok, value = pcall(loader, 'GameplayStatics')
+                if ok then statics = value end
+            end
+        end
+        if type(read(statics, 'GetRealTimeSeconds')) ~= 'function' then return nil end
+        self.statics = statics
+        local now = static(statics, 'GetRealTimeSeconds', world)
+        if finite(now) then return now, world end
+    end
+    function Runtime:_readGameplay(world)
+        local data = read(self.env, 'GameplayData') or self.gameplayData
+        if data == nil then
+            local loader = read(self.env, 'require')
+            if type(loader) == 'function' then
+                local ok, value = pcall(loader, 'GameLua.GameCore.Data.GameplayData')
+                if ok and value ~= nil then self.gameplayData = value; data = value end
+            end
+        end
+        local pc = static(data, 'GetPlayerController')
+        if not self:_valid(pc) and not self:_valid(read(pc, 'Object')) then
+            pc = call(read(self.env, 'slua_GameFrontendHUD'), 'GetPlayerController')
+        end
+        if not self:_valid(pc) and not self:_valid(read(pc, 'Object')) then
+            return nil, 'waiting_controller'
+        end
+        local pawn = static(data, 'GetPlayerCharacter')
+        if not self:_valid(pawn) then pawn = static(data, 'GetLocalCharacter') end
+        for _, method in ipairs({'GetPlayerCharacterSafety', 'GetCurPawn', 'GetPawn'}) do
+            if not self:_valid(pawn) then pawn = call(pc, method) end
+            if not self:_valid(pawn) then pawn = call(read(pc, 'Object'), method) end
+        end
+        if not self:_valid(pawn) then return nil, 'waiting_pawn' end
+        local tools = self:_module('tools', nil,
+            'GameLua.Mod.BaseMod.Common.UI.InGameUITools', 'GetMainControlBaseUI')
+        local root = static(tools, 'GetMainControlBaseUI')
+        if not self:_valid(root) then return nil, 'waiting_control_ui' end
+        local status = self:_module('gameStatus', 'GameStatus',
+            'client.common.game_status', 'IsInFightingStatus')
+        local loading = self:_module('loading', nil,
+            'client.slua.logic.loading.logic_loading', 'IsShowing')
+        if not status or not loading then return nil, 'readiness_services_unavailable' end
+        if static(status, 'IsInFightingStatus') ~= true then return nil, 'waiting_gameplay' end
+        if static(loading, 'IsShowing') ~= false then return nil, 'waiting_loading' end
+        return {world = world, controller = pc, pawn = pawn, root = root}
+    end
+    local function same(a, b)
+        return a and b and a.world == b.world and a.controller == b.controller
+            and a.pawn == b.pawn and a.root == b.root
+    end
+    function Runtime:_ui(method, ...)
+        local fn = read(self.ui, method)
+        if type(fn) ~= 'function' then return false, 'UI_UNAVAILABLE' end
+        local ok, value, reason = pcall(fn, ...)
+        if not ok then return false, 'UI_TEMPORARILY_UNAVAILABLE' end
+        return value, reason
+    end
+    function Runtime:_clearReadiness(reason)
+        self.active, self.ready = false, false
+        self.identity, self.readySince, self.maintenanceAt, self.maintenanceWorld = nil, nil, nil, nil
+        self.reason = reason
+        self:_ui('Hide')
+    end
+    function Runtime:_showPanel(now, state, blocked, initialKey)
+        if now < self.uiRetryAt then return false end
+        local shown, uiReason
+        if blocked then shown, uiReason = self:_ui('ShowNotice', state.message)
+        else shown, uiReason = self:_ui('Show', self.submit, initialKey) end
+        if shown then
+            self.uiFailures, self.uiError = 0, nil
+            self:_ui('SetStatus', state.message)
+            self:_ui('SetBusy', blocked or state.pending)
+        else
+            self.uiFailures = self.uiFailures + 1
+            self.uiRetryAt = now + (self.uiFailures >= 10 and 5 or 1)
+            self.uiError = type(uiReason) == 'string' and uiReason:match('^UI_[A-Z_]+$')
+                or 'UI_UNAVAILABLE'
+        end
+        return shown == true
+    end
+    function Runtime:update()
+        if self.disposed then self.reason = 'disposed'; return false end
+        if not self.auth then return false end
+        local tickOK = pcall(self.auth.Tick)
+        if not tickOK then
+            self.auth.FailClosed('License maintenance unavailable.')
+            self:_clearReadiness('license_maintenance_unavailable'); return false
+        end
+        local now, world = self:_clock()
+        if not now then self:_clearReadiness('clock_unavailable'); return false end
+        local ready, reason = self:_readGameplay(world)
+        if not ready then self:_clearReadiness(reason); return false end
+        if not same(self.identity, ready) or not self.readySince or now < self.readySince then
+            self.identity, self.readySince = ready, now
+        end
+        self.ready = now - self.readySince >= 3
+        self.maintenanceAt, self.maintenanceWorld = now, world
+        self.active = self.ready and self.auth.IsAuthorized()
+        if not self.ready then
+            self.reason = 'waiting_stable_gameplay'; self:_ui('Hide'); return false
+        end
+        local state = self.auth.GetState()
+        if self.active then
+            self.reason = 'active'
+            self:_ui('Hide')
+            if self.welcome and not self.welcomeShownThisSession then
+                if not self.welcomeScheduledAt then self.welcomeScheduledAt = now end
+                if self.welcomeScheduledAt
+                    and (now - self.welcomeScheduledAt) >= self.welcomeDelaySeconds then
+                    local shown = false
+                    pcall(function()
+                        if self.welcome:Show() then shown = true end
+                    end)
+                    if shown then
+                        self.welcomeShownThisSession = true
+                        _G.__MASTER_WELCOME_SHOWN_SESSION = true
+                        self.welcomeScheduledAt = nil
+                    else
+                        self.welcomeScheduledAt = now
+                    end
+                end
+            end
+            return true
+        end
+        self.reason = 'login_required'
+        -- Restore the previously successful key into the login box.
+        -- The user still presses LOGIN/OK to authenticate again.
+        local rememberedKey = nil
+        pcall(function()
+            if self.auth and type(self.auth.GetSavedKey) == 'function' then
+                rememberedKey = self.auth.GetSavedKey()
+            end
+
+        end)
+        self.rememberedKey = rememberedKey
+
+        if state.restartRequired or state.phase == 'tampered' then
+            self.reason = state.restartRequired and 'restart_required' or state.phase
+            self:_showPanel(now, state, true); return false
+        end
+        if not self:_showPanel(now, state, false, rememberedKey) and self.uiError then
+            self.reason = 'login_ui_unavailable'
+        end
+        return false
+    end
+    function Runtime:isActive()
+        if self.disposed or not self.auth or not self.active or not self.ready then return false end
+        if not self.auth.IsAuthorized() then self.active = false; return false end
+        local now, world = self:_clock()
+        if not now or world ~= self.maintenanceWorld or not self.maintenanceAt
+            or now < self.maintenanceAt or now - self.maintenanceAt >= 3 then
+            self.active = false; self.reason = 'maintenance_stale'; return false
+        end
+        return true
+    end
+    function Runtime:login(key)
+        if self.disposed or not self.auth then return false end
+        if self.auth.IsAuthorized() then return true end
+        local now, world = self:_clock()
+        if not self.ready or not now or world ~= self.maintenanceWorld
+            or not self.maintenanceAt or now < self.maintenanceAt
+            or now - self.maintenanceAt >= 3 then return false end
+        local identity = self:_readGameplay(world)
+        if not same(identity, self.identity) then
+            self:_clearReadiness('waiting_stable_gameplay'); return false
+        end
+        local ok, accepted = pcall(self.auth.Login, key)
+        if not ok then self.auth.FailClosed('Login could not start.'); return false end
+        return accepted == true
+    end
+    function Runtime:getStatus()
+        local active = self:isActive()
+        local state = self.auth and self.auth.GetState() or {}
+        return {
+            authorized = active, sessionAuthorized = state.authorized == true,
+            phase = state.phase or 'locked',
+            message = state.message or 'License dependencies unavailable.',
+            reason = self.reason, pending = state.pending == true,
+            gameplayReady = self.ready, expiresAt = state.expiresAt,
+            accessPolicy = 'game_session', expiryCheckPolicy = 'continuous_local',
+            clockProtection = 'login_only', periodicRecheck = false,
+            loginDelaySeconds = 3, restartRequired = state.restartRequired == true,
+            uiError = self.uiError,
+            lastRequestLatencyMs = state.lastRequestLatencyMs,
+            latencyScope = 'license_http_round_trip', disposed = self.disposed
+        }
+    end
+    function Runtime:logout()
+        self.active = false
+        if self.auth then self.auth.Logout() end
+        self.reason = 'login_required'; return true
+    end
+    function Runtime:dispose()
+        if self.disposed then return true end
+        self:logout(); self.disposed = true; self.ready = false
+        self:_ui('Destroy'); self.reason = 'disposed'
+        self.submit = nil
+        return true
+    end
+    return Runtime
+end)()
+
+
+
+  local runtime = MasterLicenseRuntime.new(_G, MasterLicenseConfig, MasterLicenseCore, MasterLoginUI)
+  local started = false
+  local startupFailed = false
+  local function tick()
+    local ok, ready = pcall(runtime.update, runtime)
+    local state = runtime.auth and runtime.auth.GetState() or {}
+    local authorized = ok and ready == true and state.authorized == true
+    if authorized and not started and not startupFailed then
+      _G.MUNEEBVerifiedExpiry = state.expiresAt or 4102444800
+      _G.OwenLicenseValidated = true
+      _G.OwenLicenseAuthState = 'authorized'
+      _G.OwenLicenseSession = 'panel_verified_session'
+      local success, err = pcall(MUNEEBStartPayload)
+      if success then started = true else
+        startupFailed = true
+        _G.OwenLicenseValidated = false
+        _G.OwenLicenseAuthState = 'error'
+        _G.OwenLicenseSession = nil
+        runtime.auth.FailClosed('Startup failed. Restart required.', true)
+      end
+    elseif started and (not state.authorized or not ok) then
+      _G.OwenLicenseValidated = false
+      _G.OwenLicenseAuthState = 'locked'
+      _G.OwenLicenseSession = nil
+    end
+    local loaded, ticker = pcall(require, 'common.time_ticker')
+    if loaded and ticker and type(ticker.AddTimerOnce) == 'function' then
+      pcall(ticker.AddTimerOnce, 0.5, tick)
+    end
+  end
+  tick()
+end
